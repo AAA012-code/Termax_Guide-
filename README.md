@@ -130,6 +130,7 @@ pkg update && pkg upgrade -y
 | df -h | Displays available space  |
 |  apt list --upgradable | Displays the packages that have been installed  |
 
+https://aaa012-code.github.io/Termax_Guide-/termux-commands.html
 
 
 
