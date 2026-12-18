@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل أوامر تيرماكس</title>
+<style>
+:root{--bg:#0f1a17;--sf:#16241f;--tx:#e6efe9;--mu:#8fa89c;--ac:#5fd4a0;--bd:#26382f}
+@media (prefers-color-scheme:light){:root{--bg:#f3f7f4;--sf:#fff;--tx:#14211b;--mu:#566b60;--ac:#0b7a50;--bd:#d3e0d8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:28px 16px 12px;max-width:900px;margin:auto}
+h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--mu)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--bd);z-index:5}
+.in{max-width:900px;margin:auto}
+input{width:100%;padding:11px 14px;font-size:1rem;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx)}
+input:focus,button:focus-visible{outline:2px solid var(--ac)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.cats button{flex:none;padding:5px 12px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:16px;cursor:pointer;font:inherit;font-size:.85rem}
+.cats button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}
+.cnt{color:var(--mu);font-size:.85rem;margin:8px 0}
+.row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}
+code{direction:ltr;text-align:left;unicode-bidi:isolate;flex:0 0 34%;max-width:34%;font-family:Consolas,Menlo,monospace;color:var(--ac);background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:3px 8px;cursor:pointer;word-break:break-all;font-size:.9rem}
+code.ok{background:var(--ac);color:var(--bg)}
+.d{flex:1}
+.c{color:var(--mu);font-size:.75rem}
+@media(max-width:560px){.row{flex-direction:column;gap:4px}code{flex:none;max-width:100%}}
+</style>
+</head>
+<body>
+<header><h1>دليل أوامر تيرماكس</h1><p>اضغط على أي أمر لنسخه. ابحث بالأمر أو بالوصف.</p></header>
+<div class="bar"><div class="in"><input id="q" type="search" placeholder="ابحث عن أمر أو وصف..." autocomplete="off"><div class="cats" id="cats"></div></div></div>
+<main><div class="cnt" id="cnt"></div><div id="list"></div></main>
+<script>
+const RAW=`
+## الحزم والتحديث
+pkg update|تحديث قائمة الحزم المتاحة
+pkg upgrade|ترقية الحزم المثبتة إلى أحدث إصدار
+pkg install <name>|تثبيت حزمة
+pkg uninstall <name>|إزالة حزمة
+pkg reinstall <name>|إعادة تثبيت حزمة
+pkg search <word>|البحث عن حزمة في المستودعات
+pkg list-installed|عرض الحزم المثبتة
+pkg list-all|عرض كل الحزم المتاحة
+pkg show <name>|عرض معلومات حزمة
+pkg files <name>|عرض ملفات حزمة مثبتة
+pkg clean|حذف ملفات الحزم المحمّلة المؤقتة
+pkg autoclean|حذف الحزم القديمة من الذاكرة المؤقتة
+termux-change-repo|تغيير مستودع الحزم (مرآة أسرع)
+apt update|تحديث فهرس الحزم عبر apt
+apt upgrade|ترقية الحزم عبر apt
+apt install <name>|تثبيت حزمة عبر apt
+apt remove <name>|إزالة حزمة مع بقاء الإعدادات
+apt purge <name>|إزالة حزمة مع إعداداتها
+apt autoremove|إزالة الحزم غير المستخدمة
+apt list --upgradable|عرض الحزم القابلة للترقية
+apt-cache search <word>|بحث في فهرس الحزم
+dpkg -i file.deb|تثبيت ملف deb
+dpkg -l|قائمة الحزم المثبتة
+dpkg -L <name>|عرض ملفات حزمة
+dpkg -r <name>|إزالة حزمة
+## التنقل في الملفات
+pwd|عرض المسار الحالي
+ls|عرض محتويات المجلد
+ls -l|عرض تفصيلي (الصلاحيات والحجم والتاريخ)
+ls -a|عرض الملفات المخفية
+ls -lh|عرض الأحجام بشكل مقروء
+ls -R|عرض المجلدات وما بداخلها تكرارياً
+ls -t|ترتيب حسب وقت التعديل
+cd <dir>|الانتقال إلى مجلد
+cd ..|الصعود مجلداً واحداً
+cd ~|الذهاب إلى المجلد الرئيسي
+cd -|العودة إلى المجلد السابق
+tree|عرض شجرة المجلدات
+pushd <dir>|حفظ المسار الحالي والانتقال لمجلد
+popd|العودة لآخر مسار محفوظ
+realpath <path>|عرض المسار الكامل
+basename <path>|استخراج اسم الملف من مسار
+dirname <path>|استخراج مجلد الملف من مسار
+## إدارة الملفات
+touch <file>|إنشاء ملف فارغ أو تحديث وقته
+mkdir <dir>|إنشاء مجلد
+mkdir -p a/b/c|إنشاء مجلدات متداخلة
+cp a b|نسخ ملف
+cp -r a b|نسخ مجلد بمحتوياته
+mv a b|نقل أو إعادة تسمية
+rm <file>|حذف ملف
+rm -r <dir>|حذف مجلد بمحتوياته
+rm -rf <dir>|حذف إجباري دون تأكيد (استخدمه بحذر)
+rmdir <dir>|حذف مجلد فارغ
+ln -s target link|إنشاء رابط رمزي
+stat <file>|عرض معلومات تفصيلية عن ملف
+file <file>|تحديد نوع الملف
+find . -name "*.txt"|البحث عن ملفات بالاسم
+find . -type f -size +10M|البحث عن ملفات أكبر من 10 ميغابايت
+find . -mtime -1|ملفات عُدّلت خلال آخر يوم
+locate <name>|بحث سريع بقاعدة بيانات الملفات
+updatedb|تحديث قاعدة بيانات locate
+which <cmd>|عرض مسار أمر
+whereis <cmd>|عرض مواقع أمر وملفاته
+du -sh <dir>|حجم مجلد
+df -h|المساحة المتاحة على التخزين
+rename|إعادة تسمية عدة ملفات بنمط
+mktemp|إنشاء ملف مؤقت
+shred <file>|مسح ملف بكتابة بيانات عشوائية فوقه
+truncate -s 0 file|تفريغ محتوى ملف
+## عرض النصوص ومعالجتها
+cat <file>|عرض محتوى ملف
+cat a b > c|دمج ملفين في ملف جديد
+tac <file>|عرض الملف من آخر سطر لأول
+less <file>|عرض ملف طويل صفحة صفحة
+more <file>|عرض ملف على صفحات
+head -n 10 file|عرض أول 10 أسطر
+tail -n 10 file|عرض آخر 10 أسطر
+tail -f file|متابعة ملف أثناء الإضافة إليه (السجلات)
+echo "text"|طباعة نص
+echo "text" > file|كتابة نص في ملف (استبدال)
+echo "text" >> file|إضافة نص لنهاية ملف
+printf "%s\\n" text|طباعة منسقة
+wc -l file|عدد الأسطر
+wc -w file|عدد الكلمات
+sort file|ترتيب الأسطر
+sort -u file|ترتيب وحذف المكرر
+uniq|حذف الأسطر المتتالية المكررة
+cut -d, -f1 file|استخراج عمود من ملف مفصول بفواصل
+paste a b|دمج ملفين سطراً بسطر
+tr a-z A-Z|تحويل الحروف الصغيرة إلى كبيرة
+tee file|عرض المخرجات وحفظها في ملف
+diff a b|مقارنة ملفين
+cmp a b|مقارنة ملفين بايتاً ببايت
+comm a b|مقارنة ملفين مرتبين
+grep "word" file|البحث عن نص داخل ملف
+grep -r "word" .|بحث تكراري في المجلد
+grep -i|بحث بدون حساسية لحالة الأحرف
+grep -v|عرض الأسطر التي لا تحتوي النص
+grep -n|عرض أرقام الأسطر
+grep -c|عدّ الأسطر المطابقة
+sed 's/a/b/g' file|استبدال نص في الملف
+sed -i 's/a/b/g' file|استبدال نص داخل الملف نفسه
+awk '{print $1}' file|طباعة العمود الأول
+xargs|تمرير مخرجات أمر كوسائط لأمر آخر
+nl file|ترقيم أسطر ملف
+fold -w 80 file|كسر الأسطر الطويلة
+rev|عكس ترتيب أحرف كل سطر
+split -l 100 file|تقسيم ملف إلى أجزاء
+strings file|استخراج النصوص من ملف ثنائي
+hexdump -C file|عرض ملف بالنظام السداسي عشر
+xxd file|عرض ملف بالنظام السداسي عشر
+## المحررات
+nano <file>|محرر نصوص بسيط
+vim <file>|محرر نصوص متقدم
+vi <file>|محرر vi
+emacs <file>|محرر Emacs
+micro <file>|محرر نصوص حديث وسهل
+ed|محرر أسطر تقليدي
+## الصلاحيات والمستخدم
+chmod +x file|جعل الملف قابلاً للتنفيذ
+chmod 755 file|ضبط الصلاحيات (قراءة وتنفيذ للجميع، كتابة للمالك)
+chmod 600 file|صلاحية قراءة وكتابة للمالك فقط
+chown user file|تغيير مالك الملف
+chgrp group file|تغيير مجموعة الملف
+whoami|عرض اسم المستخدم الحالي
+id|عرض هوية المستخدم والمجموعات
+umask|عرض أو ضبط صلاحيات الملفات الافتراضية
+passwd|تغيير كلمة المرور
+su|تبديل المستخدم
+## الضغط والأرشفة
+tar -cvf a.tar dir|إنشاء أرشيف tar
+tar -xvf a.tar|فك أرشيف tar
+tar -czvf a.tar.gz dir|إنشاء أرشيف مضغوط gzip
+tar -xzvf a.tar.gz|فك أرشيف tar.gz
+tar -cJf a.tar.xz dir|إنشاء أرشيف مضغوط xz
+zip -r a.zip dir|ضغط مجلد إلى zip
+unzip a.zip|فك ضغط zip
+unzip -l a.zip|عرض محتوى ملف zip
+gzip file|ضغط ملف بصيغة gz
+gunzip file.gz|فك ضغط gz
+bzip2 file|ضغط ملف بصيغة bz2
+bunzip2 file.bz2|فك ضغط bz2
+xz file|ضغط ملف بصيغة xz
+unxz file.xz|فك ضغط xz
+7z a a.7z dir|ضغط بصيغة 7z
+7z x a.7z|فك ضغط 7z
+unrar x a.rar|فك ضغط rar
+zcat file.gz|عرض محتوى ملف gz دون فكه
+## العمليات والنظام
+ps|عرض العمليات الحالية
+ps aux|عرض كل العمليات بالتفصيل
+top|مراقبة العمليات مباشرة
+htop|مراقب عمليات تفاعلي أفضل
+kill <pid>|إنهاء عملية برقمها
+kill -9 <pid>|إنهاء عملية إجبارياً
+killall <name>|إنهاء كل العمليات بهذا الاسم
+pkill <name>|إنهاء عمليات بحسب النمط
+pgrep <name>|إيجاد رقم عملية باسمها
+jobs|عرض المهام في الخلفية
+bg|إكمال مهمة موقوفة في الخلفية
+fg|إحضار مهمة للواجهة
+nohup cmd &|تشغيل أمر يستمر بعد إغلاق الجلسة
+cmd &|تشغيل أمر في الخلفية
+sleep 5|الانتظار 5 ثوانٍ
+watch -n 2 cmd|تكرار أمر كل ثانيتين
+time cmd|قياس زمن تنفيذ أمر
+timeout 10 cmd|إيقاف أمر إذا تجاوز 10 ثوانٍ
+uname -a|معلومات النظام والنواة
+uname -m|معمارية المعالج
+uptime|مدة تشغيل النظام
+free -h|استخدام الذاكرة
+lscpu|معلومات المعالج
+date|عرض التاريخ والوقت
+cal|عرض تقويم
+env|عرض متغيرات البيئة
+printenv|عرض متغيرات البيئة
+export VAR=value|تعريف متغير بيئة
+unset VAR|حذف متغير
+alias ll='ls -l'|إنشاء اختصار لأمر
+unalias ll|حذف اختصار
+history|عرض سجل الأوامر
+clear|مسح الشاشة
+reset|إعادة ضبط الطرفية
+exit|الخروج من الجلسة
+man <cmd>|دليل استخدام أمر
+<cmd> --help|عرض مساعدة الأمر
+info <cmd>|دليل معلومات مفصل
+type <cmd>|معرفة نوع الأمر
+yes|طباعة نص متكرر بلا نهاية
+seq 1 10|طباعة أرقام متسلسلة
+bc|آلة حاسبة
+expr 2 + 3|حساب تعبير بسيط
+source file|تنفيذ ملف داخل الجلسة الحالية
+bash script.sh|تشغيل سكربت bash
+sh script.sh|تشغيل سكربت sh
+## الشبكة
+ping <host>|اختبار الاتصال بخادم
+ifconfig|عرض واجهات الشبكة
+ip addr|عرض عناوين الشبكة
+ip route|عرض جدول التوجيه
+curl <url>|جلب محتوى رابط
+curl -O <url>|تنزيل ملف باسمه الأصلي
+curl -I <url>|عرض ترويسات الاستجابة فقط
+curl ifconfig.me|معرفة عنوان IP العام
+wget <url>|تنزيل ملف
+wget -c <url>|استئناف تنزيل متوقف
+wget -r <url>|تنزيل موقع تكرارياً
+ssh user@host|اتصال آمن بجهاز بعيد
+ssh -p 8022 user@host|اتصال SSH عبر منفذ محدد
+sshd|تشغيل خادم SSH
+ssh-keygen|إنشاء مفاتيح SSH
+ssh-copy-id user@host|نسخ المفتاح العام إلى جهاز بعيد
+scp file user@host:path|نسخ ملف عبر SSH
+sftp user@host|نقل ملفات عبر SFTP
+rsync -av src dest|مزامنة ونسخ ملفات بكفاءة
+nmap <host>|فحص المنافذ المفتوحة
+netstat -tuln|عرض المنافذ المستمعة
+ss -tuln|عرض المنافذ المستمعة (بديل حديث)
+nslookup <domain>|استعلام DNS
+dig <domain>|استعلام DNS مفصل
+host <domain>|تحويل اسم نطاق إلى IP
+traceroute <host>|تتبع مسار الحزم
+whois <domain>|معلومات تسجيل نطاق
+telnet <host> <port>|اتصال بمنفذ لاختباره
+nc -l 8080|الاستماع على منفذ (netcat)
+nc <host> <port>|الاتصال بمنفذ (netcat)
+python -m http.server 8000|تشغيل خادم ويب سريع للمجلد الحالي
+proxychains cmd|تشغيل أمر عبر وكيل
+## تيرماكس (Termux API وإعدادات)
+termux-setup-storage|منح تيرماكس صلاحية الوصول للتخزين
+termux-info|عرض معلومات تيرماكس والجهاز
+termux-reload-settings|إعادة تحميل إعدادات تيرماكس
+termux-wake-lock|منع الجهاز من النوم أثناء تشغيل تيرماكس
+termux-wake-unlock|إلغاء منع النوم
+termux-open <file>|فتح ملف بتطبيق مناسب
+termux-open-url <url>|فتح رابط في المتصفح
+termux-share <file>|مشاركة ملف مع تطبيق آخر
+termux-clipboard-get|قراءة الحافظة
+termux-clipboard-set "text"|كتابة نص في الحافظة
+termux-toast "text"|عرض رسالة قصيرة على الشاشة
+termux-notification|إرسال إشعار
+termux-notification-remove <id>|حذف إشعار
+termux-vibrate|اهتزاز الجهاز
+termux-torch on|تشغيل الفلاش
+termux-torch off|إيقاف الفلاش
+termux-battery-status|حالة البطارية
+termux-brightness 100|ضبط سطوع الشاشة
+termux-volume|عرض أو ضبط مستوى الصوت
+termux-wifi-connectioninfo|معلومات شبكة واي فاي الحالية
+termux-wifi-scaninfo|نتائج مسح شبكات واي فاي
+termux-location|الحصول على الموقع الجغرافي
+termux-camera-info|معلومات الكاميرات
+termux-camera-photo out.jpg|التقاط صورة
+termux-microphone-record|تسجيل صوت من الميكروفون
+termux-tts-speak "text"|قراءة نص بصوت عالٍ
+termux-tts-engines|عرض محركات النطق
+termux-sms-list|عرض الرسائل النصية
+termux-sms-send -n number "text"|إرسال رسالة نصية
+termux-telephony-deviceinfo|معلومات الاتصال والشبكة الخلوية
+termux-telephony-call <number>|إجراء مكالمة
+termux-contact-list|عرض جهات الاتصال
+termux-call-log|عرض سجل المكالمات
+termux-sensor -l|عرض الحساسات المتاحة
+termux-fingerprint|طلب التحقق ببصمة الإصبع
+termux-dialog|عرض نافذة إدخال أو اختيار
+termux-media-scan <file>|إعلام المعرض بملف جديد
+termux-media-player play <file>|تشغيل ملف صوتي
+termux-download <url>|تنزيل ملف عبر مدير التنزيل
+termux-job-scheduler|جدولة مهام دورية
+termux-saf-ls|عرض ملفات عبر Storage Access Framework
+termux-infrared-transmit|إرسال إشارة تحت حمراء
+termux-usb -l|عرض أجهزة USB المتصلة
+termux-keystore list|عرض مفاتيح Android Keystore
+termux-api-start|تشغيل خدمة termux-api
+pkg install termux-api|تثبيت أدوات termux-api (مع تطبيق Termux:API)
+pkg install root-repo|تفعيل مستودع الحزم الخاصة بالروت
+pkg install x11-repo|تفعيل مستودع تطبيقات الواجهة الرسومية
+pkg install tur-repo|تفعيل مستودع المجتمع TUR
+~/.termux/termux.properties|ملف إعدادات تيرماكس (الأزرار الإضافية وغيرها)
+$PREFIX|مسار تثبيت تيرماكس (usr)
+$HOME|المجلد الرئيسي لتيرماكس
+~/storage/shared|مجلد التخزين الداخلي بعد termux-setup-storage
+## لغات البرمجة والأدوات
+python <file>|تشغيل سكربت بايثون
+python -m venv env|إنشاء بيئة بايثون افتراضية
+pip install <name>|تثبيت مكتبة بايثون
+pip list|عرض المكتبات المثبتة
+pip freeze > requirements.txt|حفظ قائمة المكتبات
+pip uninstall <name>|إزالة مكتبة
+node <file>|تشغيل ملف JavaScript
+npm install <name>|تثبيت حزمة node
+npm init -y|إنشاء ملف package.json
+npm start|تشغيل مشروع node
+npx <name>|تشغيل حزمة npm دون تثبيت
+gcc file.c -o out|ترجمة برنامج C
+clang file.c -o out|ترجمة برنامج C باستخدام clang
+g++ file.cpp -o out|ترجمة برنامج C++
+make|بناء مشروع عبر Makefile
+cmake .|تجهيز مشروع CMake
+ruby file.rb|تشغيل سكربت روبي
+perl file.pl|تشغيل سكربت بيرل
+php file.php|تشغيل سكربت PHP
+php -S localhost:8000|تشغيل خادم PHP مدمج
+java -jar app.jar|تشغيل ملف jar
+go run main.go|تشغيل برنامج Go
+cargo new proj|إنشاء مشروع Rust
+cargo build|بناء مشروع Rust
+cargo run|تشغيل مشروع Rust
+lua file.lua|تشغيل سكربت Lua
+## Git
+git init|تهيئة مستودع جديد
+git clone <url>|نسخ مستودع من الإنترنت
+git status|عرض حالة الملفات
+git add .|إضافة كل التغييرات للمرحلة
+git commit -m "msg"|حفظ التغييرات مع رسالة
+git push|رفع التغييرات للمستودع البعيد
+git pull|جلب ودمج تغييرات المستودع البعيد
+git fetch|جلب التغييرات دون دمجها
+git log --oneline|عرض سجل الإيداعات مختصراً
+git diff|عرض الفروقات
+git branch|عرض الفروع
+git checkout -b name|إنشاء فرع جديد والانتقال إليه
+git switch name|الانتقال إلى فرع
+git merge name|دمج فرع في الحالي
+git stash|حفظ التغييرات مؤقتاً
+git stash pop|استرجاع التغييرات المحفوظة
+git reset --hard|التراجع عن كل التغييرات المحلية (خطير)
+git remote -v|عرض المستودعات البعيدة
+git config --global user.name "Name"|ضبط اسم المستخدم
+git config --global user.email "mail"|ضبط البريد
+gh auth login|تسجيل الدخول لـ GitHub CLI
+## الجلسات والطرفية
+screen|إنشاء جلسة طرفية قابلة للفصل
+screen -ls|عرض جلسات screen
+screen -r|العودة إلى جلسة screen
+tmux|إنشاء جلسة tmux
+tmux ls|عرض جلسات tmux
+tmux attach|العودة إلى جلسة tmux
+tmux new -s name|إنشاء جلسة باسم
+tmux kill-session -t name|إنهاء جلسة tmux
+script log.txt|تسجيل ما يجري في الطرفية في ملف
+fish|تشغيل صدفة fish
+zsh|تشغيل صدفة zsh
+chsh -s zsh|تغيير الصدفة الافتراضية
+neofetch|عرض معلومات النظام بشكل جميل
+cmatrix|تأثير المصفوفة في الطرفية
+figlet text|طباعة نص بحروف كبيرة
+toilet text|طباعة نص بتأثيرات
+cowsay text|بقرة تنطق النص
+lolcat|تلوين المخرجات بألوان قوس قزح
+## الوسائط
+ffmpeg -i in.mp4 out.mp3|تحويل فيديو إلى صوت
+ffmpeg -i in.mp4 -vf scale=640:-1 out.mp4|تصغير دقة فيديو
+ffprobe file|عرض معلومات ملف وسائط
+mpv file|مشغل وسائط
+yt-dlp <url>|تنزيل فيديو أو صوت من مواقع
+convert in.png out.jpg|تحويل صيغة صورة (ImageMagick)
+convert in.jpg -resize 50% out.jpg|تصغير صورة
+identify image|معلومات عن صورة
+exiftool file|عرض بيانات الميتا في ملف
+## الأمان
+openssl rand -base64 32|توليد نص عشوائي آمن
+openssl enc -aes-256-cbc -in f -out f.enc|تشفير ملف
+md5sum file|حساب بصمة MD5
+sha256sum file|حساب بصمة SHA-256
+base64 file|ترميز ملف بصيغة base64
+base64 -d|فك ترميز base64
+gpg --gen-key|إنشاء مفتاح GPG
+gpg -c file|تشفير ملف بكلمة مرور
+gpg -d file.gpg|فك تشفير ملف
+pass|مدير كلمات مرور بسيط
+## التخزين
+proot-distro list|عرض توزيعات لينكس المتاحة
+proot-distro install ubuntu|تثبيت أوبونتو داخل تيرماكس
+proot-distro login ubuntu|الدخول إلى أوبونتو
+proot-distro remove ubuntu|حذف توزيعة
+proot-distro backup ubuntu|نسخ احتياطي لتوزيعة
+mount|عرض الأنظمة المركبة
+sqlite3 db.sqlite|فتح قاعدة بيانات SQLite
+`;
+const cats=[],items=[];let cur="";
+RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith("## ")){cur=l.slice(3);cats.push(cur)}else{const i=l.indexOf("|");items.push({c:l.slice(0,i),d:l.slice(i+1),k:cur})}});
+let ck="الكل";const L=document.getElementById("list"),Q=document.getElementById("q"),C=document.getElementById("cnt"),B=document.getElementById("cats");
+["الكل",...cats].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.className=k===ck?"on":"";b.onclick=()=>{ck=k;[...B.children].forEach(x=>x.className=x===b?"on":"");render()};B.appendChild(b)});
+function render(){const s=Q.value.trim().toLowerCase();const r=items.filter(x=>(ck==="الكل"||x.k===ck)&&(!s||x.c.toLowerCase().includes(s)||x.d.includes(s)));
+C.textContent=r.length+" أمر";L.innerHTML="";
+r.forEach(x=>{const e=document.createElement("div");e.className="row";const c=document.createElement("code");c.textContent=x.c;c.title="اضغط للنسخ";
+c.onclick=()=>{try{navigator.clipboard.writeText(x.c)}catch(_){}c.classList.add("ok");setTimeout(()=>c.classList.remove("ok"),700)};
+const d=document.createElement("div");d.className="d";d.textContent=x.d;const k=document.createElement("div");k.className="c";k.textContent=x.k;d.appendChild(k);e.append(c,d);L.appendChild(e)})}
+Q.oninput=render;render();
+</script>
+</body>
+</html>
